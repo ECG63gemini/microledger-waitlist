@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MicroLedger — Minimal Bookkeeping for Side Hustlers</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between selection:bg-emerald-500 selection:text-slate-950">
+
+    <header class="max-w-7xl w-full mx-auto px-6 py-6 flex justify-between items-center">
+        <div class="flex items-center space-x-2">
+            <div class="h-8 w-8 rounded-lg bg-emerald-500 flex items-center justify-center font-bold text-slate-950 text-xl">M</div>
+            <span class="font-bold text-xl tracking-tight text-white">Micro<span class="text-emerald-400">Ledger</span></span>
+        </div>
+        <div>
+            <span class="text-xs font-semibold uppercase tracking-wider bg-slate-900 border border-slate-800 text-slate-400 px-3 py-1.5 rounded-full">
+                🚀 Early Access
+            </span>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-6 py-12 md:py-24 text-center flex-grow flex flex-col justify-center items-center">
+        
+        <div class="inline-flex items-center space-x-2 bg-emerald-500/10 text-emerald-400 px-4 py-1.5 rounded-full text-sm font-medium mb-6 border border-emerald-500/20">
+            <span>Built for Teen Entrepreneurs & Micro-Freelancers</span>
+        </div>
+
+        <h1 class="text-4xl md:text-6xl font-extrabold text-white tracking-tight max-w-3xl leading-tight">
+            Keep your hard-earned money without the accounting <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-500">headaches.</span>
+        </h1>
+
+        <p class="mt-6 text-lg text-slate-400 max-w-xl leading-relaxed">
+            Zero jargon. Zero bloat. Just a lightning-fast utility to track micro-income, monitor tech expenses, and auto-generate clean tax-ready summaries.
+        </p>
+
+        <div class="mt-10 w-full max-w-md">
+            <form id="waitlistForm" class="flex flex-col sm:flex-row gap-3 bg-slate-900 p-2 rounded-xl border border-slate-800 focus-within:border-emerald-500 transition-all">
+                <input 
+                    type="email" 
+                    id="emailInput"
+                    required
+                    placeholder="Enter your email address..." 
+                    class="bg-transparent text-white px-4 py-3 rounded-lg focus:outline-none flex-grow text-sm placeholder:text-slate-500"
+                />
+                <button 
+                    type="submit" 
+                    class="bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-semibold px-6 py-3 rounded-lg text-sm transition-all shadow-lg shadow-emerald-500/20 whitespace-nowrap cursor-pointer"
+                >
+                    Join the Waitlist
+                </button>
+            </form>
+            
+            <p id="feedbackMessage" class="hidden mt-3 text-sm text-emerald-400 font-medium"></p>
+        </div>
+
+        <div class="mt-16 grid grid-cols-1 sm:grid-cols-3 gap-6 w-full max-w-3xl text-left border-t border-slate-900 pt-12">
+            <div class="p-4 rounded-xl bg-slate-900/40 border border-slate-900">
+                <h3 class="font-semibold text-white text-base">⚡ Pure Utility</h3>
+                <p class="text-sm text-slate-400 mt-1">No time-wasting loops. Log your revenue in 5 seconds flat and get back to work.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-900/40 border border-slate-900">
+                <h3 class="font-semibold text-white text-base">📉 Zero Cost Early-Game</h3>
+                <p class="text-sm text-slate-400 mt-1">Perfect free-tier limits. Upgrading is fully optional as your scaling accelerates.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-900/40 border border-slate-900">
+                <h3 class="font-semibold text-white text-base">📊 Financial Safety</h3>
+                <p class="text-sm text-slate-400 mt-1">Know exactly what you owe, what you make, and how to build generational runway.</p>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="max-w-7xl w-full mx-auto px-6 py-8 text-center border-t border-slate-900 text-xs text-slate-600">
+        &copy; 2026 MicroLedger. Built with responsibility. Powered by Vibe Coding workflows.
+    </footer>
+
+<script type="module">
+    // Import the Supabase client directly via CDN
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm'
+
+    // TODO: PASTE YOUR KEYS HERE FROM STEP 3
+    const supabaseUrl = 'https://mszeixjhpxntghtrrtjt.supabase.co/'
+    const supabaseKey = 'sb_publishable_kmdOEXPPSibAu9T_lOuQfg_naHOMqnI'
+    const supabase = createClient(supabaseUrl, supabaseKey)
+
+    document.getElementById('waitlistForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const emailInput = document.getElementById('emailInput');
+        const email = emailInput.value;
+        const feedback = document.getElementById('feedbackMessage');
+        const submitButton = e.target.querySelector('button');
+        
+        // Disable button to prevent double-clicks
+        submitButton.disabled = true;
+        submitButton.textContent = "Joining...";
+
+        // Send data to Supabase
+        const { data, error } = await supabase
+            .from('waitlist_users')
+            .insert([{ email: email }]);
+
+        if (error) {
+            console.error("Supabase Error:", error);
+            if (error.code === '23505') {
+                feedback.textContent = "You are already on the waitlist!";
+            } else {
+                feedback.textContent = "Something went wrong. Try again later.";
+            }
+            feedback.classList.replace('text-emerald-400', 'text-red-400');
+        } else {
+            feedback.textContent = "🎉 You're in! Welcome to the inside track.";
+            feedback.classList.replace('text-red-400', 'text-emerald-400');
+            emailInput.value = '';
+        }
+
+        feedback.classList.remove('hidden');
+        submitButton.disabled = false;
+        submitButton.textContent = "Join the Waitlist";
+        
+        setTimeout(() => {
+            feedback.classList.add('hidden');
+        }, 5000);
+    });
+</script>
+</body>
+</html>
